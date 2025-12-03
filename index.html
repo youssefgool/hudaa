@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M & M | Forever</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+    <style>
+        /* --- المتغيرات والألوان --- */
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --primary-accent: #ff99ac; /* وردي نيون هادئ */
+            --text-color: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite; /* خلفية متحركة */
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- أنيميشن الخلفية --- */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- كلاس الزجاج (الجوهر) --- */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px); /* تمويه الخلفية */
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        /* --- شاشة الباسورد --- */
+        #login-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #2c3e50, #000000); /* خلفية داكنة للبداية */
+            transition: opacity 0.8s ease;
+        }
+
+        .login-box {
+            padding: 40px;
+            width: 85%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-box h2 {
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        input[type="password"] {
+            width: 100%;
+            padding: 15px;
+            border-radius: 50px;
+            border: none;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 20px;
+            outline: none;
+            transition: 0.3s;
+            border: 1px solid transparent;
+        }
+        input[type="password"]:focus {
+            background: rgba(255,255,255,0.2);
+            border-color: var(--primary-accent);
+        }
+
+        button {
+            padding: 12px 40px;
+            border-radius: 50px;
+            border: none;
+            background: var(--primary-accent);
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--primary-accent);
+            transition: transform 0.2s;
+        }
+        button:active { transform: scale(0.95); }
+
+        /* --- المحتوى الرئيسي --- */
+        #main-content {
+            display: none;
+            width: 100%;
+            max-width: 500px; /* عرض مثالي للموبايل */
+            padding: 20px;
+            padding-bottom: 80px;
+        }
+
+        .header-section {
+            text-align: center;
+            margin: 40px 0;
+            animation: fadeInDown 1.5s ease;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.8;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* بطاقة الرسالة */
+        .message-card {
+            padding: 30px;
+            margin-bottom: 50px;
+            text-align: center;
+            line-height: 1.8;
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        /* --- تعديل الفريم والصور (التغيير هنا) --- */
+        .photo-entry {
+            margin-bottom: 50px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .photo-entry.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .cinematic-frame {
+            width: 100%;
+            /* استخدام نسبة عرض إلى ارتفاع ثابتة (مثل انستجرام) بدلاً من ارتفاع ثابت بالبكسل */
+            aspect-ratio: 4 / 5; 
+            background: #000;
+            border-radius: 20px; /* زوايا أكثر انسيابية */
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        .cinematic-frame img {
+            width: 100%;
+            height: 100%;
+            /* هذا هو الحل: الصورة تملأ المكان بالكامل */
+            object-fit: cover; 
+            /* إضافة تأثير زووم خفيف عند اللمس لزيادة الفخامة */
+            transition: transform 0.5s ease;
+        }
+        
+        /* تأثير عند الوقوف على الصورة */
+        .photo-entry:hover .cinematic-frame img {
+            transform: scale(1.03);
+        }
+
+        .caption-modern {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .caption-modern h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            color: var(--primary-accent);
+            margin-bottom: 5px;
+        }
+        
+        .caption-modern p {
+            font-size: 1rem;
+            opacity: 0.7;
+            font-weight: 300;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 0.9rem;
+            opacity: 0.6;
+            margin-top: 30px;
+        }
+
+        .error-msg { color: #ff6b6b; margin-top: 10px; display: none; }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="glass-card login-box">
+            <h2>M & M</h2>
+            <p style="margin-bottom: 20px; opacity: 0.8;">A private world for us.</p>
+            <input type="password" id="passwordInput" placeholder="Passcode">
+            <button onclick="unlockWorld()">Unlock</button>
+            <p id="error" class="error-msg">Incorrect Passcode</p>
+        </div>
+    </div>
+
+    <div id="main-content">
+        
+        <div class="header-section">
+            <div class="subtitle">Welcome Home</div>
+            <h1>Mohamed<br>&<br>Mariam</h1>
+        </div>
+
+        <div class="glass-card message-card photo-entry">
+            "My beloved Mariam, light of my eyes. I truly love you with all my heart. I hope you will always be by my side in my future. You are everything to me."
+        </div>
+
+        <div class="photo-entry">
+            <div class="cinematic-frame">
+                <img src="WhatsApp Image 2025-12-02 at 11.34.26_76ca6742.jpg" alt="Mariam">
+            </div>
+            <div class="caption-modern">
+                <h3>Light of my eyes</h3>
+                <p>You make my world shine</p>
+            </div>
+        </div>
+
+        <div class="photo-entry">
+            <div class="cinematic-frame">
+                <img src="WhatsApp Image 2025-12-02 at 11.34.26_576e9e18.jpg" alt="Love">
+            </div>
+            <div class="caption-modern">
+                <h3>My Love</h3>
+                <p>Better together</p>
+            </div>
+        </div>
+
+        <div class="photo-entry">
+            <div class="cinematic-frame">
+                <img src="WhatsApp Image 2025-12-02 at 11.34.26_3a70a89c.jpg" alt="World">
+            </div>
+            <div class="caption-modern">
+                <h3>My World</h3>
+                <p>Everything makes sense with you</p>
+            </div>
+        </div>
+
+        <div class="photo-entry">
+            <div class="cinematic-frame">
+                <img src="WhatsApp Image 2025-12-02 at 11.34.26_c0ed5907.jpg" alt="Sweetheart">
+            </div>
+            <div class="caption-modern">
+                <h3>My Sweetheart</h3>
+                <p>Forever and always</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            Made with <span style="color:var(--primary-accent)">❤</span> by Huda
+        </div>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="10.Khalik_Maaaya.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        function unlockWorld() {
+            const pass = document.getElementById('passwordInput').value;
+            const error = document.getElementById('error');
+            const login = document.getElementById('login-screen');
+            const main = document.getElementById('main-content');
+            const audio = document.getElementById('bg-music');
+
+            if(pass.toLowerCase() === 'love') {
+                login.style.opacity = '0';
+                setTimeout(() => {
+                    login.style.display = 'none';
+                    main.style.display = 'block';
+                    audio.play().catch(e => console.log("Music blocked"));
+                    observeScroll(); 
+                }, 800);
+            } else {
+                error.style.display = 'block';
+            }
+        }
+
+        function observeScroll() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.photo-entry').forEach(el => observer.observe(el));
+        }
+    </script>
+</body>
+</html>
